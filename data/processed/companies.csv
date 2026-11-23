@@ -1,0 +1,37 @@
+ticker,cik,company,size_bucket,industry
+AAPL,0000320193,Apple Inc.,large,technology
+MSFT,0000789019,Microsoft Corp,large,technology
+PEGA,0001013857,Pegasystems Inc,mid,technology
+AGYS,0000078749,Agilysys Inc,mid,technology
+ASUR,0000884144,Asure Software Inc,small,technology
+CSPI,0000356037,CSP Inc,small,technology
+WMT,0000104169,Walmart Inc.,large,consumer_retail
+PG,0000080424,Procter & Gamble Co,large,consumer_retail
+YETI,0001670592,YETI Holdings Inc,mid,consumer_retail
+DKS,0001089063,Dick's Sporting Goods Inc,mid,consumer_retail
+BBW,0001113809,Build-A-Bear Workshop Inc,small,consumer_retail
+CATO,0000018255,Cato Corp,small,consumer_retail
+HON,0000773840,Honeywell International Inc,large,industrials
+CAT,0000018230,Caterpillar Inc,large,industrials
+CR,0001944013,Crane Co,mid,industrials
+LECO,0000059527,Lincoln Electric Holdings Inc,mid,industrials
+HURC,0000315374,Hurco Companies Inc,small,industrials
+FSTR,0000352825,L.B. Foster Co,small,industrials
+JNJ,0000200406,Johnson & Johnson,large,healthcare
+UNH,0000731766,UnitedHealth Group Inc,large,healthcare
+HAE,0000313143,Haemonetics Corp,mid,healthcare
+ICUI,0000883984,ICU Medical Inc,mid,healthcare
+UTMD,0000706698,Utah Medical Products Inc,small,healthcare
+ANIK,0000898437,Anika Therapeutics Inc,small,healthcare
+JPM,0000019617,JPMorgan Chase & Co,large,financials
+BAC,0000070858,Bank of America Corp,large,financials
+EWBC,0001069157,East West Bancorp Inc,mid,financials
+CFR,0000039263,Cullen/Frost Bankers Inc,mid,financials
+FKYS,0000737875,First Keystone Corp,small,financials
+CCNE,0000736772,CNB Financial Corp,small,financials
+XOM,0000034088,Exxon Mobil Corp,large,energy
+CVX,0000093410,Chevron Corp,large,energy
+MTDR,0001520006,Matador Resources Co,mid,energy
+RRC,0000315852,Range Resources Corp,mid,energy
+REPX,0001001614,Riley Exploration Permian Inc,small,energy
+GPOR,0000874499,Gulfport Energy Corp,small,energy
