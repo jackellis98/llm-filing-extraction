@@ -1,0 +1,19 @@
+[project]
+name = "llm-filing-extraction"
+version = "0.1.0"
+description = "LLM financial figure extraction from 10-K filings with a pilot-style evaluation"
+requires-python = ">=3.11"
+dependencies = [
+    "requests==2.34.2",
+    "python-dotenv==1.2.4",
+    "pydantic==2.14.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
