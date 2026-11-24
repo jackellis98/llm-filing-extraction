@@ -74,6 +74,7 @@ def test_falls_back_to_window_before_notes_when_no_heading_matches():
     result = find_financial_statements_section(lines)
     assert result["found"]
     assert "Net sales" in result["text"]
+    assert result["method"] == "fallback"
 
 
 def test_concatenates_income_statement_and_balance_sheet_when_far_apart():
@@ -85,6 +86,15 @@ def test_concatenates_income_statement_and_balance_sheet_when_far_apart():
     assert result["found"]
     assert "Revenue" in result["text"]
     assert "Total assets" in result["text"]
+    assert result["method"] == "both_headings"
+
+
+def test_method_is_partial_when_only_one_heading_matches():
+    income_section = ["CONSOLIDATED STATEMENTS OF OPERATIONS", "Revenue", "$", "1,000"]
+    lines = income_section + ["Notes to Consolidated Financial Statements"]
+    result = find_financial_statements_section(lines)
+    assert result["found"]
+    assert result["method"] == "partial_headings"
 
 
 def test_not_found_when_no_notes_marker_anywhere():

@@ -53,7 +53,7 @@ def test_extract_figures_calls_api_and_writes_cache(monkeypatch):
     assert len(calls) == 1
     assert result["_meta"]["cache_hit"] is False
     assert result["_meta"]["cost_usd"] > 0
-    assert (config.LLM_CACHE_DIR / "0000000001_acc-1_v1.json").exists()
+    assert (config.LLM_CACHE_DIR / f"0000000001_acc-1_{config.PROMPT_VERSION}.json").exists()
 
 
 def test_extract_figures_second_call_hits_cache_no_api_call(monkeypatch):

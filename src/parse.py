@@ -101,14 +101,24 @@ def _find_statement_start(lines: list[str], patterns: list[re.Pattern], end_mark
 
 
 def find_financial_statements_section(lines: list[str]) -> dict:
-    """Returns {"text": str, "start_line": int, "end_line": int, "found": bool}.
-    Line numbers mark the overall span covered (for citation-range checks);
-    `text` may skip lines in the middle where the two statements' windows
-    don't touch.
+    """Returns {"text": str, "start_line": int, "end_line": int, "found": bool,
+    "method": str}. Line numbers mark the overall span covered (for
+    citation-range checks); `text` may skip lines in the middle where the two
+    statements' windows don't touch.
+
+    `method` records how the section was located -- used downstream (see
+    src/evaluate.py) as a difficulty signal, since a filing that needed the
+    blind fallback is a messier/less-standardized filing than one where both
+    captions matched cleanly:
+      "both_headings": income statement and balance sheet both matched by
+        caption -- the clean case.
+      "partial_headings": only one of the two matched by caption.
+      "fallback": neither matched (e.g. Caterpillar's "Statement 1/2/3"
+        convention) -- walked back from the notes marker instead.
     """
     end_markers = _all_end_marker_indices(lines)
     if not end_markers:
-        return {"text": "", "start_line": -1, "end_line": -1, "found": False}
+        return {"text": "", "start_line": -1, "end_line": -1, "found": False, "method": "fallback"}
 
     income_start = _find_statement_start(lines, INCOME_STATEMENT_PATTERNS, end_markers)
     balance_start = _find_statement_start(lines, BALANCE_SHEET_PATTERNS, end_markers)
@@ -120,7 +130,13 @@ def find_financial_statements_section(lines: list[str]) -> dict:
         # notes marker, which is far more consistently captioned.
         start = max(0, end_markers[0] - FALLBACK_LINES_BEFORE_NOTES)
         end = min(end_markers[0], start + MAX_LINES_PER_STATEMENT, len(lines))
-        return {"text": "\n".join(lines[start:end]), "start_line": start, "end_line": end, "found": True}
+        return {
+            "text": "\n".join(lines[start:end]),
+            "start_line": start,
+            "end_line": end,
+            "found": True,
+            "method": "fallback",
+        }
 
     windows = []
     for i, start in enumerate(starts):
@@ -131,7 +147,14 @@ def find_financial_statements_section(lines: list[str]) -> dict:
         windows.append((start, end))
 
     text = "\n\n".join("\n".join(lines[s:e]) for s, e in windows)
-    return {"text": text, "start_line": windows[0][0], "end_line": windows[-1][1], "found": True}
+    method = "both_headings" if income_start is not None and balance_start is not None else "partial_headings"
+    return {
+        "text": text,
+        "start_line": windows[0][0],
+        "end_line": windows[-1][1],
+        "found": True,
+        "method": method,
+    }
 
 
 def parse_filing(filing_path: str) -> dict:

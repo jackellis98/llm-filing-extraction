@@ -81,3 +81,25 @@ TAG_MAP = {
         "Cash",
     ],
 }
+
+# How far a normalized extracted value may differ from the XBRL ground truth
+# and still count as "correct". Looser than the project's stated ±0.5%
+# example to absorb rounding from filings stated "in millions"/"in
+# thousands".
+EVALUATION_TOLERANCE = 0.01
+
+# Strata are defined by parse method (see src/parse.py's "method" field) and
+# company size, not by extraction outcome -- so difficulty is measured before
+# the LLM sees the filing, not fit to its results after the fact. See
+# src/evaluate.py:compute_stratum.
+#
+# Assumed realistic mix of a PE/lending analyst's actual filing pile, used
+# to weight per-stratum accuracy into one headline number. Stated as an
+# assumption, not measured: skews toward messier mid/small-cap filings
+# rather than mostly clean large-caps.
+STRATUM_WEIGHTS = {"easy": 0.2, "typical": 0.5, "hard": 0.3}
+
+# Gates, set before running the evaluation (CLAUDE.md's "staged gates"
+# principle) so pass/fail isn't tuned to whatever the run happens to produce.
+CITATION_VALIDITY_GATE = 0.95
+WEIGHTED_ACCURACY_GATE = 0.85  # on easy+typical only, reweighted to sum to 1
