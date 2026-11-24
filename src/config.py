@@ -23,6 +23,25 @@ SEC_SUBMISSIONS_URL = "https://data.sec.gov/submissions/CIK{cik}.json"
 SEC_COMPANYFACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
 SEC_ARCHIVES_BASE = "https://www.sec.gov/Archives/edgar/data"
 
+MODEL_NAME = os.environ.get("MODEL_NAME", "claude-sonnet-5-5")
+ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+
+# $/1M tokens, by model. Update if MODEL_NAME changes to a different model.
+MODEL_PRICING_PER_MTOK = {
+    "claude-sonnet-5-5": {"input": 2.00, "output": 10.00},
+    "claude-opus-5-5": {"input": 4.00, "output": 20.00},
+    "claude-haiku-5-5": {"input": 0.10, "output": 0.50},
+}
+
+LLM_CACHE_DIR = DATA_RAW / "llm_cache"
+LLM_COST_LEDGER = DATA_PROCESSED / "llm_cost_ledger.json"
+PROMPT_VERSION = "v2"  # bump whenever parse.py or the extraction prompt changes, to invalidate the cache
+MAX_SPEND_USD = 10.00
+# Safety margin checked before each call, not the actual expected cost
+# (~$0.05-0.06/filing) -- gives an ~8x cushion against an unusually large
+# filing while still refusing once the budget is nearly exhausted.
+PER_CALL_COST_CEILING_USD = 0.50
+
 # Candidate XBRL us-gaap tags per figure, in priority order. The same concept
 # is reported under different tags depending on filer/era; try each in turn
 # and record which one actually matched (see src/xbrl.py).
