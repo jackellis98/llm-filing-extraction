@@ -7,7 +7,7 @@ easy,cash,7,0.7142857142857143,0
 hard,revenue,10,0.6,0
 hard,net_income,10,0.6,0
 hard,total_assets,10,0.1,0
-hard,total_debt,10,0.6,0
+hard,total_debt,10,0.5,0
 hard,cash,10,0.6,0
 typical,revenue,16,0.75,3
 typical,net_income,19,0.8947368421052632,0

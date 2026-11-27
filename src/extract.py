@@ -5,6 +5,7 @@ score + reason per figure. Caches responses by (cik, accession, prompt
 version) and enforces a spending cap so re-running the pipeline is free."""
 
 import json
+import time
 from pathlib import Path
 
 import anthropic
@@ -149,6 +150,7 @@ def extract_figures(cik: str, accession: str, statements_text: str, fiscal_year_
         f"Company: {company}\nTarget fiscal year end: {fiscal_year_end}\n\n"
         f"Financial statements text:\n{statements_text}"
     )
+    start = time.monotonic()
     response = _client().messages.create(
         model=config.MODEL_NAME,
         max_tokens=4096,
@@ -157,6 +159,7 @@ def extract_figures(cik: str, accession: str, statements_text: str, fiscal_year_
         tools=[EXTRACTION_TOOL],
         messages=[{"role": "user", "content": user_message}],
     )
+    duration_seconds = time.monotonic() - start
 
     tool_use = next((b for b in response.content if b.type == "tool_use"), None)
     if tool_use is None:
@@ -171,6 +174,7 @@ def extract_figures(cik: str, accession: str, statements_text: str, fiscal_year_
             "input_tokens": response.usage.input_tokens,
             "output_tokens": response.usage.output_tokens,
             "cost_usd": round(cost, 4),
+            "duration_seconds": round(duration_seconds, 3),
         }
     )
     _save_ledger(ledger)
@@ -182,6 +186,7 @@ def extract_figures(cik: str, accession: str, statements_text: str, fiscal_year_
         "model": config.MODEL_NAME,
         "input_tokens": response.usage.input_tokens,
         "output_tokens": response.usage.output_tokens,
+        "duration_seconds": round(duration_seconds, 3),
     }
     cache_path.write_text(json.dumps(result, indent=2))
     return result

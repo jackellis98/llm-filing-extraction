@@ -35,7 +35,7 @@ MODEL_PRICING_PER_MTOK = {
 
 LLM_CACHE_DIR = DATA_RAW / "llm_cache"
 LLM_COST_LEDGER = DATA_PROCESSED / "llm_cost_ledger.json"
-PROMPT_VERSION = "v2"  # bump whenever parse.py or the extraction prompt changes, to invalidate the cache
+PROMPT_VERSION = "v3"  # bump whenever parse.py or the extraction prompt changes, to invalidate the cache
 MAX_SPEND_USD = 10.00
 # Safety margin checked before each call, not the actual expected cost
 # (~$0.05-0.06/filing) -- gives an ~8x cushion against an unusually large
