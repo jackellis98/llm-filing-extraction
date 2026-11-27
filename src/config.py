@@ -103,3 +103,18 @@ STRATUM_WEIGHTS = {"easy": 0.2, "typical": 0.5, "hard": 0.3}
 # principle) so pass/fail isn't tuned to whatever the run happens to produce.
 CITATION_VALIDITY_GATE = 0.95
 WEIGHTED_ACCURACY_GATE = 0.85  # on easy+typical only, reweighted to sum to 1
+
+# ROI assumptions (src/roi.py), stated explicitly since they drive the
+# headline savings number rather than being measured from this project:
+# a junior PE/lending analyst at ~$150k/yr loaded cost over ~2000 hrs/yr.
+ANALYST_HOURLY_RATE_USD = 75.0
+# Minutes for an analyst to manually locate and cite all 5 figures with no
+# tool at all -- harder filings take longer to even find the statements.
+BASELINE_MINUTES_PER_FILING = {"easy": 15, "typical": 20, "hard": 30}
+# Minutes to open the filing and verify/correct one figure flagged for review.
+REVIEW_MINUTES_PER_FLAGGED_FIGURE = 3.0
+# Minutes to skim one auto-accepted figure -- not zero, since a responsible
+# analyst still glances at accepted output rather than trusting it blindly.
+GLANCE_MINUTES_PER_AUTO_FIGURE = 0.3
+# Minutes to open the tool's report and read the per-filing summary.
+PER_FILING_OVERHEAD_MINUTES = 2.0

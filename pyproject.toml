@@ -9,6 +9,7 @@ dependencies = [
     "pydantic==2.14.4",
     "anthropic==2.13.0",
     "beautifulsoup4==4.15.0",
+    "matplotlib==3.11.2",
 ]
 
 [project.optional-dependencies]

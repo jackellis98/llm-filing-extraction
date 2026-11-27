@@ -37,12 +37,20 @@ def _to_bool(value) -> bool:
     return value in (True, "True")
 
 
-def load_joined_rows() -> list[dict]:
+def load_joined_rows(exclude_unverifiable: bool = True) -> list[dict]:
     """Joins evaluate.py's per-figure outcomes with extract.py's validation
     flags and confidence from extractions.csv, on (ticker, figure). A
     filing whose financial-statements section parse.py never found has no
     extractions.csv row at all -- treated as confidence 0 with every check
-    failed, so it always routes to needs_review."""
+    failed, so it always routes to needs_review.
+
+    `exclude_unverifiable` defaults to True for precision/recall analysis,
+    which needs ground truth to know if a figure was actually wrong. Pass
+    False for anything modeling what the live system actually does (e.g.
+    src/roi.py's per-filing routing counts) -- in production there's no
+    XBRL ground truth at inference time, so every figure gets routed
+    regardless of whether this evaluation could later verify it.
+    """
     extractions = {
         (row["ticker"], row["figure"]): row
         for row in csv.DictReader(open(config.DATA_PROCESSED / "extractions.csv"))
@@ -51,7 +59,7 @@ def load_joined_rows() -> list[dict]:
 
     rows = []
     for e in evaluation:
-        if e["outcome"] in EXCLUDED_OUTCOMES:
+        if exclude_unverifiable and e["outcome"] in EXCLUDED_OUTCOMES:
             continue
         ext = extractions.get((e["ticker"], e["figure"]))
         rows.append(
