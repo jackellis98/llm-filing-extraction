@@ -1,9 +1,19 @@
 """Deterministic checks on the LLM's extraction output: that it parses as
 expected, that stated scale was applied correctly, basic accounting sanity
-(e.g. cash <= total assets), and -- the auditability check -- that the cited
-source snippet actually appears in the text the model was given."""
+(e.g. cash <= total assets), and -- the auditability checks -- that the
+cited source snippet actually appears in the text the model was given, and
+that the snippet actually contains the number being claimed."""
+
+import math
+import re
 
 from pydantic import ValidationError
+
+# Matches a printed number: optional parens (for a negative) and/or $,
+# digits with optional thousands separators, optional decimal part. \s* is
+# sprinkled around the parens/sign because text pulled from an HTML table
+# often puts each cell's "$", "(", digits, and ")" on separate lines.
+_NUMBER_PATTERN = re.compile(r"\(?\s*\$?\s*-?[\d,]+(?:\.\d+)?\s*\)?")
 
 SCALE_MULTIPLIERS = {
     "usd": 1,
@@ -55,6 +65,46 @@ def check_citation(figure: dict, source_text: str) -> dict:
     return {"ok": ok, "snippet": snippet}
 
 
+def _parse_printed_number(token: str) -> float | None:
+    """Normalizes one candidate number token from a snippet: strips $ and
+    commas/whitespace, treats (123) as -123, parses the result as a float.
+    Returns None if it doesn't parse."""
+    token = token.strip()
+    negative = token.startswith("(") and token.endswith(")")
+    if negative:
+        token = token[1:-1]
+    token = token.replace("$", "").replace(",", "").strip()
+    if not token:
+        return None
+    if negative:
+        token = "-" + token.lstrip("-")
+    try:
+        return float(token)
+    except ValueError:
+        return None
+
+
+def check_number_in_snippet(figure: dict) -> dict:
+    """Confirms value_as_stated actually appears as a number in the cited
+    source_snippet. check_citation only confirms the snippet is real text
+    from the filing -- it doesn't confirm the snippet contains the number
+    being claimed (the model could cite a real sentence next to the wrong
+    figure, or transpose digits)."""
+    if not figure.get("reported"):
+        return {"ok": True, "reason": "not reported"}
+
+    snippet = figure.get("source_snippet", "")
+    value = figure.get("value_as_stated")
+    if value is None or not snippet:
+        return {"ok": False, "reason": "missing value_as_stated or source_snippet"}
+
+    for token in _NUMBER_PATTERN.findall(snippet):
+        parsed = _parse_printed_number(token)
+        if parsed is not None and math.isclose(parsed, value, rel_tol=1e-9, abs_tol=1e-6):
+            return {"ok": True}
+    return {"ok": False, "reason": f"value_as_stated={value} not found in snippet {snippet!r}"}
+
+
 def check_schema(figure: dict) -> dict:
     from src.extract import FigureExtraction
 
@@ -103,10 +153,12 @@ def validate_extraction(figures: dict, source_text: str) -> dict:
         schema = check_schema(figure)
         scale = check_scale_normalization(figure) if schema["ok"] else {"ok": False}
         citation = check_citation(figure, source_text) if schema["ok"] else {"ok": False}
+        number_in_snippet = check_number_in_snippet(figure) if schema["ok"] else {"ok": False}
         per_figure[name] = {
             "schema_ok": schema["ok"],
             "scale_ok": scale["ok"],
             "citation_ok": citation["ok"],
+            "number_in_snippet_ok": number_in_snippet["ok"],
         }
 
     sanity_failures = check_sanity(figures)

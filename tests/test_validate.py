@@ -1,5 +1,6 @@
 from src.validate import (
     check_citation,
+    check_number_in_snippet,
     check_sanity,
     check_schema,
     check_scale_normalization,
@@ -61,6 +62,37 @@ def test_citation_check_tolerates_whitespace_differences():
     assert result["ok"]
 
 
+def test_number_in_snippet_passes_for_plain_match():
+    figure = _figure(value_as_stated=1000.0, source_snippet="Total revenue $1,000")
+    assert check_number_in_snippet(figure)["ok"]
+
+
+def test_number_in_snippet_handles_dollar_sign_and_commas():
+    figure = _figure(value_as_stated=1234567.0, source_snippet="Net sales were $1,234,567 for the year")
+    assert check_number_in_snippet(figure)["ok"]
+
+
+def test_number_in_snippet_handles_parens_as_negative():
+    figure = _figure(value_as_stated=-1234.0, source_snippet="Net loss of $(1,234) for the quarter")
+    assert check_number_in_snippet(figure)["ok"]
+
+
+def test_number_in_snippet_handles_decimals():
+    figure = _figure(value_as_stated=1234.5, source_snippet="Revenue of $1,234.5 million")
+    assert check_number_in_snippet(figure)["ok"]
+
+
+def test_number_in_snippet_fails_when_value_not_present():
+    figure = _figure(value_as_stated=1000.0, source_snippet="Total revenue $2,000")
+    result = check_number_in_snippet(figure)
+    assert not result["ok"]
+
+
+def test_number_in_snippet_skips_not_reported():
+    figure = _figure(reported=False, value_as_stated=0, normalized_usd=0, source_snippet="")
+    assert check_number_in_snippet(figure)["ok"]
+
+
 def test_schema_check_rejects_missing_field():
     figure = _figure()
     del figure["confidence"]
@@ -119,7 +151,7 @@ def test_validate_extraction_end_to_end():
     )
     result = validate_extraction(figures, source_text)
     assert all(
-        r["schema_ok"] and r["scale_ok"] and r["citation_ok"] and r["sanity_ok"]
+        r["schema_ok"] and r["scale_ok"] and r["citation_ok"] and r["sanity_ok"] and r["number_in_snippet_ok"]
         for r in result["per_figure"].values()
     )
     assert result["sanity_failures"] == []

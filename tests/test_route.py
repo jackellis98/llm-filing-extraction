@@ -10,6 +10,7 @@ def _row(
     scale_ok=True,
     citation_ok=True,
     sanity_ok=True,
+    number_in_snippet_ok=True,
     stratum="typical",
 ):
     return {
@@ -22,28 +23,30 @@ def _row(
         "scale_ok": scale_ok,
         "citation_ok": citation_ok,
         "sanity_ok": sanity_ok,
+        "number_in_snippet_ok": number_in_snippet_ok,
     }
 
 
 def test_route_auto_accepts_high_confidence_passing_checks():
-    assert route.route(0.9, True, True, True, True, threshold=0.5) == "auto_accepted"
+    assert route.route(0.9, True, True, True, True, True, threshold=0.5) == "auto_accepted"
 
 
 def test_route_flags_low_confidence_even_if_checks_pass():
-    assert route.route(0.3, True, True, True, True, threshold=0.5) == "needs_review"
+    assert route.route(0.3, True, True, True, True, True, threshold=0.5) == "needs_review"
 
 
 def test_route_flags_failed_validation_even_at_high_confidence():
     # A failed deterministic check always goes to review -- the model's
     # own confidence in itself isn't a substitute for that.
-    assert route.route(0.99, True, True, False, True, threshold=0.0) == "needs_review"
-    assert route.route(0.99, False, True, True, True, threshold=0.0) == "needs_review"
-    assert route.route(0.99, True, False, True, True, threshold=0.0) == "needs_review"
-    assert route.route(0.99, True, True, True, False, threshold=0.0) == "needs_review"
+    assert route.route(0.99, True, True, False, True, True, threshold=0.0) == "needs_review"
+    assert route.route(0.99, False, True, True, True, True, threshold=0.0) == "needs_review"
+    assert route.route(0.99, True, False, True, True, True, threshold=0.0) == "needs_review"
+    assert route.route(0.99, True, True, True, False, True, threshold=0.0) == "needs_review"
+    assert route.route(0.99, True, True, True, True, False, threshold=0.0) == "needs_review"
 
 
 def test_route_boundary_confidence_equal_to_threshold_is_accepted():
-    assert route.route(0.5, True, True, True, True, threshold=0.5) == "auto_accepted"
+    assert route.route(0.5, True, True, True, True, True, threshold=0.5) == "auto_accepted"
 
 
 def test_routing_metrics_precision_and_recall():
@@ -110,8 +113,8 @@ def test_pick_threshold_falls_back_to_most_conservative_when_floor_unreachable()
 def test_load_joined_rows_excludes_unverifiable(tmp_path, monkeypatch):
     extractions_csv = tmp_path / "extractions.csv"
     extractions_csv.write_text(
-        "ticker,figure,confidence,schema_ok,scale_ok,citation_ok,sanity_ok\n"
-        "ACME,revenue,0.9,True,True,True,True\n"
+        "ticker,figure,confidence,schema_ok,scale_ok,citation_ok,sanity_ok,number_in_snippet_ok\n"
+        "ACME,revenue,0.9,True,True,True,True,True\n"
     )
     evaluation_csv_dir = tmp_path / "results"
     evaluation_csv_dir.mkdir()
@@ -133,7 +136,9 @@ def test_load_joined_rows_defaults_missing_extraction_to_always_review(tmp_path,
     # A ticker/figure that parse.py never found has no extractions.csv row
     # at all -- it should default to confidence 0 / all checks failed, so
     # it always routes to needs_review rather than silently auto-accepting.
-    (tmp_path / "extractions.csv").write_text("ticker,figure,confidence,schema_ok,scale_ok,citation_ok,sanity_ok\n")
+    (tmp_path / "extractions.csv").write_text(
+        "ticker,figure,confidence,schema_ok,scale_ok,citation_ok,sanity_ok,number_in_snippet_ok\n"
+    )
     results_dir = tmp_path / "results"
     results_dir.mkdir()
     (results_dir / "evaluation.csv").write_text(
@@ -149,5 +154,11 @@ def test_load_joined_rows_defaults_missing_extraction_to_always_review(tmp_path,
     assert row["confidence"] == 0.0
     assert row["schema_ok"] is False
     assert route.route(
-        row["confidence"], row["schema_ok"], row["scale_ok"], row["citation_ok"], row["sanity_ok"], threshold=0.0
+        row["confidence"],
+        row["schema_ok"],
+        row["scale_ok"],
+        row["citation_ok"],
+        row["sanity_ok"],
+        row["number_in_snippet_ok"],
+        threshold=0.0,
     ) == ("needs_review")
