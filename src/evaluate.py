@@ -99,7 +99,9 @@ def run() -> tuple[list[dict], list[dict]]:
         stratum = compute_stratum(section["method"], entry["size_bucket"])
 
         for figure in FIGURES:
-            _tag_used, gt_value = get_annual_fact(companyfacts, config.TAG_MAP[figure], entry["fiscal_year_end"])
+            _tag_used, gt_value = get_annual_fact(
+                companyfacts, config.TAG_MAP[figure], entry["fiscal_year_end"], entry["accession_number"]
+            )
             extraction = extractions.get((entry["ticker"], figure))
             outcome = classify_outcome(gt_value, extraction, config.EVALUATION_TOLERANCE)
 
