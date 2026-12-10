@@ -90,7 +90,6 @@ TAG_MAP = {
     ],
     "cash": [
         "CashAndCashEquivalentsAtCarryingValue",
-        "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
         "Cash",
     ],
 }

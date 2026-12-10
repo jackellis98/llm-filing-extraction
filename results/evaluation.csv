@@ -38,12 +38,12 @@ PG,large,consumer_retail,typical,partial_headings,revenue,87032000000,0.0,False,
 PG,large,consumer_retail,typical,partial_headings,net_income,16046000000,16046000000.0,True,correct,True,0.9
 PG,large,consumer_retail,typical,partial_headings,total_assets,126521000000,126521000000.0,True,correct,True,0.98
 PG,large,consumer_retail,typical,partial_headings,long_term_debt,22842000000,22842000000.0,True,correct,True,0.97
-PG,large,consumer_retail,typical,partial_headings,cash,9942000000,9942000000.0,True,correct,True,0.98
+PG,large,consumer_retail,typical,partial_headings,cash,,9942000000.0,True,unverifiable,True,0.98
 YETI,mid,consumer_retail,typical,both_headings,revenue,1868494000,1868494000.0,True,correct,True,0.97
 YETI,mid,consumer_retail,typical,both_headings,net_income,165387000,165387000.0,True,correct,True,0.97
 YETI,mid,consumer_retail,typical,both_headings,total_assets,1235418000,1235418000.0,True,correct,True,0.98
 YETI,mid,consumer_retail,typical,both_headings,long_term_debt,68301000,68301000.0,True,correct,True,0.97
-YETI,mid,consumer_retail,typical,both_headings,cash,188342000,188342000.0,True,correct,True,0.98
+YETI,mid,consumer_retail,typical,both_headings,cash,,188342000.0,True,unverifiable,True,0.98
 DKS,mid,consumer_retail,typical,both_headings,revenue,17215120000,17215120000.0,True,correct,True,0.95
 DKS,mid,consumer_retail,typical,both_headings,net_income,849239000,849239000.0,True,correct,True,0.97
 DKS,mid,consumer_retail,typical,both_headings,total_assets,17411499000,17411499000.0,True,correct,True,0.98
@@ -108,7 +108,7 @@ ICUI,mid,healthcare,typical,both_headings,revenue,2231262000,2231262000.0,True,c
 ICUI,mid,healthcare,typical,both_headings,net_income,732000,732000.0,True,correct,True,0.95
 ICUI,mid,healthcare,typical,both_headings,total_assets,4050508000,4050508000.0,True,correct,True,0.98
 ICUI,mid,healthcare,typical,both_headings,long_term_debt,1265917000,1265917000.0,True,correct,True,0.96
-ICUI,mid,healthcare,typical,both_headings,cash,307963000,307963000.0,True,correct,True,0.98
+ICUI,mid,healthcare,typical,both_headings,cash,,307963000.0,True,unverifiable,True,0.98
 UTMD,small,healthcare,typical,both_headings,revenue,38520000,38520000.0,True,correct,True,0.95
 UTMD,small,healthcare,typical,both_headings,net_income,11286000,11286000.0,True,correct,True,0.97
 UTMD,small,healthcare,typical,both_headings,total_assets,122542000,122542000.0,True,correct,True,0.97
@@ -123,12 +123,12 @@ JPM,large,financials,easy,both_headings,revenue,182447000000,182447000000.0,True
 JPM,large,financials,easy,both_headings,net_income,57048000000,57048000000.0,True,correct,True,0.97
 JPM,large,financials,easy,both_headings,total_assets,4424900000000,4424900000000.0,True,correct,True,0.97
 JPM,large,financials,easy,both_headings,long_term_debt,,435206000000.0,True,unverifiable,True,0.92
-JPM,large,financials,easy,both_headings,cash,343338000000,21742000000.0,True,wrong_value,True,0.8
+JPM,large,financials,easy,both_headings,cash,,21742000000.0,True,unverifiable,True,0.8
 BAC,large,financials,easy,both_headings,revenue,113097000000,113097000000.0,True,correct,True,0.95
 BAC,large,financials,easy,both_headings,net_income,30509000000,30509000000.0,True,correct,True,0.95
 BAC,large,financials,easy,both_headings,total_assets,3411738000000,3411738000000.0,True,correct,True,0.99
 BAC,large,financials,easy,both_headings,long_term_debt,,317816000000.0,True,unverifiable,True,0.93
-BAC,large,financials,easy,both_headings,cash,231845000000,231845000000.0,True,correct,True,0.98
+BAC,large,financials,easy,both_headings,cash,,231845000000.0,True,unverifiable,True,0.98
 EWBC,mid,financials,typical,both_headings,revenue,,4672623000.0,True,unverifiable,True,0.6
 EWBC,mid,financials,typical,both_headings,net_income,1325188000,1325188000.0,True,correct,True,0.97
 EWBC,mid,financials,typical,both_headings,total_assets,80434997000,80434997000.0,True,correct,True,0.97
@@ -138,7 +138,7 @@ CFR,mid,financials,typical,both_headings,revenue,2235244000,2919842000.0,True,wr
 CFR,mid,financials,typical,both_headings,net_income,648557000,648557000.0,True,correct,True,0.95
 CFR,mid,financials,typical,both_headings,total_assets,53041424000,53041424000.0,True,correct,True,0.98
 CFR,mid,financials,typical,both_headings,long_term_debt,,99804000.0,True,unverifiable,True,0.5
-CFR,mid,financials,typical,both_headings,cash,8874055000,8874055000.0,True,correct,True,0.97
+CFR,mid,financials,typical,both_headings,cash,,8874055000.0,True,unverifiable,True,0.97
 FKYS,small,financials,hard,fallback,revenue,,0.0,False,correct_absent,True,0.3
 FKYS,small,financials,hard,fallback,net_income,6152000,6152000.0,True,correct,True,0.95
 FKYS,small,financials,hard,fallback,total_assets,1530977000,0.0,False,missed,True,0.3
@@ -158,7 +158,7 @@ CVX,large,energy,easy,both_headings,revenue,189031000000,189031000000.0,True,cor
 CVX,large,energy,easy,both_headings,net_income,12299000000,12299000000.0,True,correct,True,0.97
 CVX,large,energy,easy,both_headings,total_assets,324012000000,324012000000.0,True,correct,True,0.98
 CVX,large,energy,easy,both_headings,long_term_debt,39781000000,39781000000.0,True,correct,True,0.95
-CVX,large,energy,easy,both_headings,cash,7285000000,6293000000.0,True,wrong_value,True,0.97
+CVX,large,energy,easy,both_headings,cash,,6293000000.0,True,unverifiable,True,0.97
 MTDR,mid,energy,typical,both_headings,revenue,3696277000,3696277000.0,True,correct,True,0.97
 MTDR,mid,energy,typical,both_headings,net_income,759221000,759221000.0,True,correct,True,0.97
 MTDR,mid,energy,typical,both_headings,total_assets,11710569000,11710569000.0,True,correct,True,0.98

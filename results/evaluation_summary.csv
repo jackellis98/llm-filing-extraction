@@ -3,7 +3,7 @@ easy,revenue,7,1.0,0
 easy,net_income,7,1.0,0
 easy,total_assets,7,1.0,0
 easy,long_term_debt,5,1.0,2
-easy,cash,7,0.7142857142857143,0
+easy,cash,4,1.0,3
 hard,revenue,10,0.6,0
 hard,net_income,10,0.6,0
 hard,total_assets,10,0.1,0
@@ -13,4 +13,4 @@ typical,revenue,16,0.875,3
 typical,net_income,19,1.0,0
 typical,total_assets,19,1.0,0
 typical,long_term_debt,16,0.9375,3
-typical,cash,19,1.0,0
+typical,cash,15,1.0,4
