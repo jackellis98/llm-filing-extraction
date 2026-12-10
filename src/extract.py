@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict
 
 from src import config
 
-FIGURES = ["revenue", "net_income", "total_assets", "total_debt", "cash"]
+FIGURES = ["revenue", "net_income", "total_assets", "long_term_debt", "cash"]
 
 
 class FigureExtraction(BaseModel):
@@ -74,10 +74,18 @@ Consolidated Balance Sheets, Statements of Operations/Income, and related \
 statements, plus the target fiscal year end date.
 
 Figures to extract, with their standard definition:
-- revenue: total net revenue / net sales for the fiscal year (the top line of the income statement)
-- net_income: consolidated net income (the bottom line of the income statement, after tax)
+- revenue: total revenue -- the single top-line/grand-total figure on the income statement for \
+the fiscal year, including all revenue sources. If the company reports net product/merchandise \
+sales separately from other revenue (e.g. membership fees, services), use the grand total that \
+includes both, not just the net sales component.
+- net_income: net income attributable to the parent company for the fiscal year (after tax). If \
+the statement shows both a consolidated total and a separate "net income attributable to \
+[Company]" line (because of noncontrolling/minority interests), use the attributable-to-parent \
+line, not the consolidated total.
 - total_assets: total assets from the balance sheet
-- total_debt: long-term debt (or total debt if a single combined figure is reported). Many \
+- long_term_debt: long-term debt, EXCLUDING the current portion due within one year -- i.e. the \
+noncurrent long-term debt balance only. This is not total debt: exclude short-term borrowings, \
+commercial paper, and any current portion of long-term debt shown as a separate line. Many \
 companies, especially banks and small companies with no debt, do not report this -- set \
 reported=false rather than guessing.
 - cash: cash and cash equivalents from the balance sheet

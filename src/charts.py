@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 from src import config
 
 OUT_DIR = config.ROOT / "results" / "charts"
-FIGURES = ["revenue", "net_income", "total_assets", "total_debt", "cash"]
+FIGURES = ["revenue", "net_income", "total_assets", "long_term_debt", "cash"]
 STRATA_ORDER = ["easy", "typical", "hard"]
 
 

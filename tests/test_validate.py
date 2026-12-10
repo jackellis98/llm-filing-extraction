@@ -73,7 +73,7 @@ def test_sanity_check_flags_cash_exceeding_assets():
         "revenue": _figure(),
         "net_income": _figure(),
         "total_assets": _figure(normalized_usd=500.0),
-        "total_debt": _figure(reported=False, value_as_stated=0, normalized_usd=0),
+        "long_term_debt": _figure(reported=False, value_as_stated=0, normalized_usd=0),
         "cash": _figure(normalized_usd=1000.0),
     }
     failures = check_sanity(figures)
@@ -85,7 +85,7 @@ def test_sanity_check_passes_for_consistent_figures():
         "revenue": _figure(),
         "net_income": _figure(),
         "total_assets": _figure(normalized_usd=5_000_000_000.0),
-        "total_debt": _figure(reported=False, value_as_stated=0, normalized_usd=0),
+        "long_term_debt": _figure(reported=False, value_as_stated=0, normalized_usd=0),
         "cash": _figure(normalized_usd=1_000_000_000.0),
     }
     assert check_sanity(figures) == []
@@ -96,7 +96,7 @@ def test_validate_extraction_end_to_end():
         "revenue": _figure(),
         "net_income": _figure(source_snippet="Net income $500", value_as_stated=500.0, normalized_usd=500_000_000.0),
         "total_assets": _figure(source_snippet="Total assets $9,000", value_as_stated=9000.0, normalized_usd=9_000_000_000.0),
-        "total_debt": _figure(reported=False, value_as_stated=0, normalized_usd=0, source_snippet=""),
+        "long_term_debt": _figure(reported=False, value_as_stated=0, normalized_usd=0, source_snippet=""),
         "cash": _figure(source_snippet="Cash and cash equivalents $200", value_as_stated=200.0, normalized_usd=200_000_000.0),
     }
     source_text = (

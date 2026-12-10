@@ -108,7 +108,7 @@ def test_load_joined_rows_excludes_unverifiable(tmp_path, monkeypatch):
     (evaluation_csv_dir / "evaluation.csv").write_text(
         "ticker,figure,stratum,outcome\n"
         "ACME,revenue,typical,correct\n"
-        "ACME,total_debt,typical,unverifiable\n"
+        "ACME,long_term_debt,typical,unverifiable\n"
     )
 
     monkeypatch.setattr(route.config, "DATA_PROCESSED", tmp_path)

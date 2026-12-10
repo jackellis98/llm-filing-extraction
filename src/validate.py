@@ -80,9 +80,9 @@ def check_sanity(figures: dict) -> list[dict]:
         if figure.get("reported") and figure["normalized_usd"] < 0 and name != "net_income":
             failures.append({"check": f"{name}_nonnegative", "ok": False})
 
-    debt = figures["total_debt"]
+    debt = figures["long_term_debt"]
     if debt.get("reported") and debt["normalized_usd"] < 0:
-        failures.append({"check": "total_debt_nonnegative", "ok": False})
+        failures.append({"check": "long_term_debt_nonnegative", "ok": False})
 
     return failures
 

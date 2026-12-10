@@ -1,0 +1,16 @@
+stratum,figure,n,accuracy,unverifiable_n
+easy,revenue,7,1.0,0
+easy,net_income,7,0.5714285714285714,0
+easy,total_assets,7,1.0,0
+easy,total_debt,6,0.6666666666666666,1
+easy,cash,7,0.7142857142857143,0
+hard,revenue,10,0.6,0
+hard,net_income,10,0.6,0
+hard,total_assets,10,0.1,0
+hard,total_debt,10,0.5,0
+hard,cash,10,0.6,0
+typical,revenue,16,0.75,3
+typical,net_income,19,0.8947368421052632,0
+typical,total_assets,19,1.0,0
+typical,total_debt,18,0.8333333333333334,1
+typical,cash,19,1.0,0
