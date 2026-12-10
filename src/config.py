@@ -124,10 +124,21 @@ ANALYST_HOURLY_RATE_USD = 75.0
 # Minutes for an analyst to manually locate and cite all 5 figures with no
 # tool at all -- harder filings take longer to even find the statements.
 BASELINE_MINUTES_PER_FILING = {"easy": 15, "typical": 20, "hard": 30}
-# Minutes to open the filing and verify/correct one figure flagged for review.
-REVIEW_MINUTES_PER_FLAGGED_FIGURE = 3.0
+# Minutes to open the filing and verify/correct one figure flagged for
+# review. Varies by stratum: on hard filings the parser often never found
+# the financial-statements section at all, so reviewing one of those is
+# closer to doing the whole figure by hand than a quick spot-check.
+REVIEW_MINUTES_PER_FLAGGED_FIGURE = {"easy": 2.0, "typical": 3.0, "hard": 8.0}
 # Minutes to skim one auto-accepted figure -- not zero, since a responsible
 # analyst still glances at accepted output rather than trusting it blindly.
 GLANCE_MINUTES_PER_AUTO_FIGURE = 0.3
 # Minutes to open the tool's report and read the per-filing summary.
 PER_FILING_OVERHEAD_MINUTES = 2.0
+# Stated assumption, not measured: the downstream cost of one figure that
+# got auto-accepted but was actually wrong (route.WRONG_OUTCOMES) and so
+# reached the analyst's output undetected -- a rough proxy for the cost of
+# a bad number silently flowing into a lending/PE memo. A placeholder;
+# src/roi.py also reports the break-even value of this constant (where net
+# savings hits zero) so the number can be judged against that threshold
+# rather than taken on faith.
+COST_PER_MISSED_ERROR_USD = 500.0

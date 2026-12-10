@@ -87,13 +87,18 @@ def plot_roi_breakdown() -> None:
     ax.bar([xi + width / 2 for xi in x], new_time, width=width, label="With tool (incl. review time)")
 
     for xi, (b, n) in zip(x, zip(baseline, new_time)):
-        ax.annotate(f"-{b-n:.1f}min", (xi, max(b, n) + 1), ha="center", fontsize=9)
+        # new_time - baseline: negative = time saved (shown as e.g.
+        # "-10.3min"), positive = the tool takes longer than doing it by
+        # hand (can happen on hard filings, where nearly every figure ends
+        # up flagged for review anyway).
+        delta = n - b
+        ax.annotate(f"{delta:+.1f}min", (xi, max(b, n) + 1), ha="center", fontsize=9)
 
     ax.set_xticks(list(x))
     ax.set_xticklabels(strata)
     ax.set_ylabel("Minutes per filing")
     ax.set_title("Analyst time per filing: manual baseline vs. with tool")
-    ax.set_ylim(0, max(baseline) * 1.2)
+    ax.set_ylim(0, max(baseline + new_time) * 1.2)
     ax.legend()
     fig.tight_layout()
     fig.savefig(OUT_DIR / "roi_breakdown.png", dpi=150)
