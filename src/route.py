@@ -22,12 +22,16 @@ EXCLUDED_OUTCOMES = {"unverifiable"}
 THRESHOLD_GRID = [round(i * 0.05, 2) for i in range(21)]  # 0.00, 0.05, ..., 1.00
 
 
-def route(confidence: float, schema_ok: bool, scale_ok: bool, citation_ok: bool, threshold: float) -> str:
+def route(
+    confidence: float, schema_ok: bool, scale_ok: bool, citation_ok: bool, sanity_ok: bool, threshold: float
+) -> str:
     """A failed validation check always goes to review, regardless of how
     confident the model was -- confidence is the model's own self-estimate,
     not a substitute for the deterministic checks it might be wrong about.
+    sanity_ok covers the cross-figure accounting checks (e.g. cash <= total
+    assets) from src.validate.check_sanity.
     """
-    failed_validation = not (schema_ok and scale_ok and citation_ok)
+    failed_validation = not (schema_ok and scale_ok and citation_ok and sanity_ok)
     if failed_validation or confidence < threshold:
         return "needs_review"
     return "auto_accepted"
@@ -72,6 +76,7 @@ def load_joined_rows(exclude_unverifiable: bool = True) -> list[dict]:
                 "schema_ok": _to_bool(ext["schema_ok"]) if ext else False,
                 "scale_ok": _to_bool(ext["scale_ok"]) if ext else False,
                 "citation_ok": _to_bool(ext["citation_ok"]) if ext else False,
+                "sanity_ok": _to_bool(ext["sanity_ok"]) if ext else False,
             }
         )
     return rows
@@ -80,7 +85,7 @@ def load_joined_rows(exclude_unverifiable: bool = True) -> list[dict]:
 def routing_metrics(rows: list[dict], threshold: float) -> dict:
     needs_review, auto_accepted = [], []
     for r in rows:
-        decision = route(r["confidence"], r["schema_ok"], r["scale_ok"], r["citation_ok"], threshold)
+        decision = route(r["confidence"], r["schema_ok"], r["scale_ok"], r["citation_ok"], r["sanity_ok"], threshold)
         (needs_review if decision == "needs_review" else auto_accepted).append(r)
 
     tp = sum(1 for r in needs_review if r["outcome"] in WRONG_OUTCOMES)

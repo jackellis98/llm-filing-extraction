@@ -54,6 +54,7 @@ def run(tickers: list[str] | None = None) -> list[dict]:
                     "schema_ok": checks["schema_ok"],
                     "scale_ok": checks["scale_ok"],
                     "citation_ok": checks["citation_ok"],
+                    "sanity_ok": checks["sanity_ok"],
                     "cache_hit": meta["cache_hit"],
                 }
             )

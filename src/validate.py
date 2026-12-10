@@ -66,30 +66,35 @@ def check_schema(figure: dict) -> dict:
 
 
 def check_sanity(figures: dict) -> list[dict]:
-    """Cross-figure accounting sanity checks. Returns a list of failed checks."""
+    """Cross-figure accounting sanity checks. Returns a list of failed
+    checks, each naming which figure(s) it implicates -- e.g. a failed
+    cash_lte_assets check casts doubt on both cash and total_assets, not
+    just one of them -- so a failure can be routed back to the specific
+    figure(s) it's about, not just recorded at the filing level."""
     failures = []
 
     cash = figures["cash"]
     assets = figures["total_assets"]
     if cash.get("reported") and assets.get("reported"):
         if cash["normalized_usd"] > assets["normalized_usd"]:
-            failures.append({"check": "cash_lte_assets", "ok": False})
+            failures.append({"check": "cash_lte_assets", "ok": False, "figures": ["cash", "total_assets"]})
 
     for name in ["revenue", "net_income", "total_assets", "cash"]:
         figure = figures[name]
         if figure.get("reported") and figure["normalized_usd"] < 0 and name != "net_income":
-            failures.append({"check": f"{name}_nonnegative", "ok": False})
+            failures.append({"check": f"{name}_nonnegative", "ok": False, "figures": [name]})
 
     debt = figures["long_term_debt"]
     if debt.get("reported") and debt["normalized_usd"] < 0:
-        failures.append({"check": "long_term_debt_nonnegative", "ok": False})
+        failures.append({"check": "long_term_debt_nonnegative", "ok": False, "figures": ["long_term_debt"]})
 
     return failures
 
 
 def validate_extraction(figures: dict, source_text: str) -> dict:
     """Runs all checks on one filing's extraction. Returns per-figure
-    results plus the cross-figure sanity failures."""
+    results (including sanity_ok, derived from which figures the
+    cross-figure sanity failures implicate) plus the raw sanity failures."""
     from src.extract import FIGURES
 
     per_figure = {}
@@ -105,4 +110,8 @@ def validate_extraction(figures: dict, source_text: str) -> dict:
         }
 
     sanity_failures = check_sanity(figures)
+    flagged_by_sanity = {name for failure in sanity_failures for name in failure["figures"]}
+    for name in FIGURES:
+        per_figure[name]["sanity_ok"] = name not in flagged_by_sanity
+
     return {"per_figure": per_figure, "sanity_failures": sanity_failures}

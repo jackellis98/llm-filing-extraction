@@ -77,7 +77,21 @@ def test_sanity_check_flags_cash_exceeding_assets():
         "cash": _figure(normalized_usd=1000.0),
     }
     failures = check_sanity(figures)
-    assert any(f["check"] == "cash_lte_assets" for f in failures)
+    failure = next(f for f in failures if f["check"] == "cash_lte_assets")
+    assert sorted(failure["figures"]) == ["cash", "total_assets"]
+
+
+def test_sanity_check_nonnegative_failure_implicates_only_that_figure():
+    figures = {
+        "revenue": _figure(normalized_usd=-1.0),
+        "net_income": _figure(),
+        "total_assets": _figure(normalized_usd=500.0),
+        "long_term_debt": _figure(reported=False, value_as_stated=0, normalized_usd=0),
+        "cash": _figure(normalized_usd=100.0),
+    }
+    failures = check_sanity(figures)
+    failure = next(f for f in failures if f["check"] == "revenue_nonnegative")
+    assert failure["figures"] == ["revenue"]
 
 
 def test_sanity_check_passes_for_consistent_figures():
@@ -104,5 +118,25 @@ def test_validate_extraction_end_to_end():
         "Cash and cash equivalents $200"
     )
     result = validate_extraction(figures, source_text)
-    assert all(r["schema_ok"] and r["scale_ok"] and r["citation_ok"] for r in result["per_figure"].values())
+    assert all(
+        r["schema_ok"] and r["scale_ok"] and r["citation_ok"] and r["sanity_ok"]
+        for r in result["per_figure"].values()
+    )
     assert result["sanity_failures"] == []
+
+
+def test_validate_extraction_marks_sanity_ok_false_only_for_implicated_figures():
+    figures = {
+        "revenue": _figure(),
+        "net_income": _figure(),
+        "total_assets": _figure(normalized_usd=500.0),
+        "long_term_debt": _figure(reported=False, value_as_stated=0, normalized_usd=0),
+        "cash": _figure(normalized_usd=1000.0),  # cash > total_assets -> fails cash_lte_assets
+    }
+    source_text = "Total revenue $1,000"
+    result = validate_extraction(figures, source_text)
+    assert result["per_figure"]["cash"]["sanity_ok"] is False
+    assert result["per_figure"]["total_assets"]["sanity_ok"] is False
+    assert result["per_figure"]["revenue"]["sanity_ok"] is True
+    assert result["per_figure"]["net_income"]["sanity_ok"] is True
+    assert result["per_figure"]["long_term_debt"]["sanity_ok"] is True

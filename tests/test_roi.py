@@ -3,7 +3,7 @@ import pytest
 from src import config, roi
 
 
-def _row(ticker, stratum, confidence, schema_ok=True, scale_ok=True, citation_ok=True):
+def _row(ticker, stratum, confidence, schema_ok=True, scale_ok=True, citation_ok=True, sanity_ok=True):
     return {
         "ticker": ticker,
         "figure": "revenue",
@@ -12,6 +12,7 @@ def _row(ticker, stratum, confidence, schema_ok=True, scale_ok=True, citation_ok
         "schema_ok": schema_ok,
         "scale_ok": scale_ok,
         "citation_ok": citation_ok,
+        "sanity_ok": sanity_ok,
     }
 
 
@@ -29,6 +30,12 @@ def test_per_filing_routing_counts_groups_by_ticker():
 
 def test_per_filing_routing_counts_flags_failed_validation_regardless_of_confidence():
     rows = [_row("AAA", "easy", confidence=0.99, citation_ok=False)]
+    by_ticker = roi.per_filing_routing_counts(rows, threshold=0.0)
+    assert by_ticker["AAA"]["flagged"] == 1
+
+
+def test_per_filing_routing_counts_flags_failed_sanity_check_regardless_of_confidence():
+    rows = [_row("AAA", "easy", confidence=0.99, sanity_ok=False)]
     by_ticker = roi.per_filing_routing_counts(rows, threshold=0.0)
     assert by_ticker["AAA"]["flagged"] == 1
 

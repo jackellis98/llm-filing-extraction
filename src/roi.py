@@ -19,7 +19,9 @@ def per_filing_routing_counts(rows: list[dict], threshold: float) -> dict[str, d
     for r in rows:
         entry = by_ticker.setdefault(r["ticker"], {"stratum": r["stratum"], "flagged": 0, "total": 0})
         entry["total"] += 1
-        decision = route.route(r["confidence"], r["schema_ok"], r["scale_ok"], r["citation_ok"], threshold)
+        decision = route.route(
+            r["confidence"], r["schema_ok"], r["scale_ok"], r["citation_ok"], r["sanity_ok"], threshold
+        )
         if decision == "needs_review":
             entry["flagged"] += 1
     return by_ticker
