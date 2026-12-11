@@ -1,6 +1,9 @@
 """Docker entrypoint: runs the pipeline stages in order, or just one with
 --stage. Each stage is run exactly the way you'd run it by hand
-(python -m src.<stage>), so this adds no new logic of its own."""
+(python -m src.<stage>), so this adds no new logic of its own -- including
+the cache-vs-API preflight count, which run_extraction already prints
+before spending any money; it reaches this container's log immediately
+because the Dockerfile sets PYTHONUNBUFFERED=1."""
 
 import argparse
 import subprocess
