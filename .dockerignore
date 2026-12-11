@@ -1,0 +1,9 @@
+.env
+.venv
+.git
+data/raw
+__pycache__
+.pytest_cache
+*.egg-info
+.DS_Store
+notebooks

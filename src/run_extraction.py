@@ -4,7 +4,7 @@ writes one row per (ticker, figure) to data/processed/extractions.csv."""
 import csv
 
 from src import config
-from src.extract import FIGURES, extract_figures
+from src.extract import FIGURES, extract_figures, is_cached
 from src.parse import parse_filing
 from src.validate import validate_extraction
 
@@ -13,6 +13,9 @@ def run(tickers: list[str] | None = None) -> list[dict]:
     manifest = list(csv.DictReader(open(config.MANIFEST_CSV)))
     if tickers is not None:
         manifest = [row for row in manifest if row["ticker"] in tickers]
+
+    cached = sum(1 for row in manifest if is_cached(row["cik"], row["accession_number"]))
+    print(f"{len(manifest)} filings: {cached} cached, {len(manifest) - cached} will call the API")
 
     rows = []
     for row in manifest:

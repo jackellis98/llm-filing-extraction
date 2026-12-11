@@ -113,6 +113,10 @@ def _cache_path(cik: str, accession: str) -> Path:
     return config.LLM_CACHE_DIR / f"{cik}_{accession}_{config.PROMPT_VERSION}.json"
 
 
+def is_cached(cik: str, accession: str) -> bool:
+    return _cache_path(cik, accession).exists()
+
+
 def _load_ledger() -> dict:
     if config.LLM_COST_LEDGER.exists():
         return json.loads(config.LLM_COST_LEDGER.read_text())

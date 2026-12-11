@@ -1,5 +1,7 @@
 # LLM Financial Figure Extraction, Evaluated Like a Pilot
 
+[![CI](https://github.com/jackellis98/llm-filing-extraction/actions/workflows/ci.yml/badge.svg)](https://github.com/jackellis98/llm-filing-extraction/actions/workflows/ci.yml)
+
 **The question:** can an LLM reliably pull 5 key financial figures out of messy, unstructured 10-K filings — with enough auditability and self-awareness about its own mistakes that a human only needs to check the parts it's unsure about?
 
 **The business case:** a PE or lending analyst manually pulls these figures out of filings today. This tool drafts them with citations and a confidence score; the analyst reviews only what's flagged. Built and evaluated the way an applied-AI team would pitch it to a client: baseline first, stratified evaluation (not just the easy cases), auditable citations, staged gates, and a weighted ROI number.
@@ -139,3 +141,18 @@ python -m src.charts          # regenerate the charts above
 ```
 
 Requires `SEC_USER_AGENT` and `ANTHROPIC_API_KEY` in `.env` (see `.env.example`). All API responses are cached, so re-running after the first time costs nothing until the cache is deliberately invalidated (bump `PROMPT_VERSION` in `src/config.py`).
+
+## Run with Docker
+
+```bash
+docker build -t llm-filing-extraction .
+docker run --env-file .env -v $(pwd)/data:/app/data -v $(pwd)/results:/app/results llm-filing-extraction
+```
+
+This runs every stage in order (same as the commands above, run as `python -m src.pipeline`). To run just one stage, e.g. the charts:
+
+```bash
+docker run --env-file .env -v $(pwd)/data:/app/data -v $(pwd)/results:/app/results llm-filing-extraction --stage charts
+```
+
+`data/` and `results/` are mounted as volumes, not copied into the image, so the SEC/LLM cache and outputs persist between runs — a second run against the same filings costs nothing. Secrets are never baked into the image; they're passed at run time via `--env-file`.

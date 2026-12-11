@@ -87,6 +87,16 @@ def test_extract_figures_refuses_once_near_spending_cap(monkeypatch):
         extract.extract_figures("0000000002", "acc-2", "some text", "2024-12-31", "Acme Inc")
 
 
+def test_is_cached_true_only_after_a_call_is_cached(monkeypatch):
+    monkeypatch.setattr(extract, "_client", lambda: SimpleNamespace(messages=SimpleNamespace(
+        create=lambda **kwargs: _fake_response()
+    )))
+
+    assert extract.is_cached("0000000004", "acc-4") is False
+    extract.extract_figures("0000000004", "acc-4", "some text", "2024-12-31", "Acme Inc")
+    assert extract.is_cached("0000000004", "acc-4") is True
+
+
 def test_cost_tracked_in_ledger(monkeypatch):
     class FakeMessages:
         def create(self, **kwargs):
